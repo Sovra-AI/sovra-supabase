@@ -12,10 +12,11 @@ npm install @supabase/supabase-js@latest @supabase/ssr@latest
 
 Then pin the versions that were installed in `package.json` and commit the lockfile.
 
-`.env.local` (fill from `get_project_url` and `get_publishable_keys`):
+`.env.local` (fill from `get_project_url` and `get_publishable_keys`, or
+`supabase status`; while building these point at this computer):
 
 ```sh
-NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
@@ -194,14 +195,17 @@ call `signInWithOtp({ email, options: { emailRedirectTo: '<app>/auth/confirm' } 
 
 ## Email confirmation
 
-Sign-ups and magic links arrive as an email with a link to the app. Use the token-hash
-flow so it works in any browser. Tell the person to change the **Confirm signup** and
-**Magic Link** email templates in the dashboard
-(`https://supabase.com/dashboard/project/<ref>/auth/templates`) so the link is:
+Sign-ups and magic links arrive as an email with a link to the app; while building,
+they land in Mailpit at `http://127.0.0.1:54324`. Use the token-hash flow so it works in
+any browser: put a template in `supabase/templates/confirmation.html` whose link is
 
 ```html
 <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/">Confirm your email</a>
 ```
+
+and point `config.toml` at it (`[auth.email.template.confirmation]
+content_path = "./supabase/templates/confirmation.html"`; the same for `magic_link`),
+then `supabase stop` and `supabase start`.
 
 `app/auth/confirm/route.ts`:
 
@@ -275,7 +279,7 @@ export async function GET(request: Request) {
 }
 ```
 
-`<app address>/auth/callback` must be in the dashboard's **Redirect URLs**.
+`<app address>/auth/callback` must be in `additional_redirect_urls` in `config.toml`.
 
 ## A page only signed-in people can see
 

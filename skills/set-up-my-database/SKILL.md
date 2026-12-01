@@ -1,6 +1,6 @@
 ---
 name: set-up-my-database
-description: Use when someone wants to set up, change or look at the tables their app keeps its information in on Supabase — "my app needs to remember recipes and who made them", add a column, add a relationship, keep each person's data private, make a list of tables, or get the types for their code.
+description: Use when someone wants to set up, change or look at the tables their app keeps its information in — "my app needs to remember recipes and who made them", add a column, add a relationship, keep each person's data private, list the tables, or get the types for their code — on the Supabase running on their computer.
 metadata:
   sovra-title: Set up tables for my app
   sovra-example: Set up tables for a recipe app where each person keeps their own recipes
@@ -8,14 +8,18 @@ metadata:
 
 # Set up the information an app keeps
 
-Supabase keeps an app's information in a Postgres database, as tables. This skill turns
-a plain description of an app into tables, with the right privacy rules, and keeps the
-changes as a tidy history so the person can see and repeat them.
+Supabase keeps an app's information in a Postgres database on this computer, as tables.
+This skill turns a plain description of an app into tables with the right privacy rules,
+and keeps every change as a file in the project folder (`supabase/migrations/`), so the
+history is complete, lives with the app, and can be replayed on any other computer or
+server the person owns.
 
-If you have no Supabase tools, use the **Connect my Supabase account** skill first.
-Before writing any table, read the **Database best practices (from Supabase)** skill
-and the security checklist in the **Supabase know-how (from Supabase)** skill: they
-list the mistakes that quietly expose data. Use `search_docs` when unsure.
+If you have no Supabase tools (`list_tables`, `execute_sql`), use the **Connect to my
+Supabase** skill first. Before writing any table, read the **Database best practices
+(from Supabase)** skill and the security checklist in the **Supabase know-how (from
+Supabase)** skill: they list the mistakes that quietly expose data. Use `search_docs`
+when unsure (it reads Supabase's public documentation; nothing about their data leaves
+the computer).
 
 ## 1. Understand the app in plain words
 
@@ -33,16 +37,20 @@ ingredients, steps, who made it, when") and confirm before changing anything.
 
 ## 2. Look before you change
 
-Run `list_tables` (schema `public`) and `list_migrations` so you build on what is there
-instead of making duplicates. Mention anything surprising.
+Run `list_tables` (schema `public`) and `list_migrations`, and read the files in
+`supabase/migrations/`, so you build on what is there instead of making duplicates.
 
-## 3. Make the change as a migration
+## 3. Make the change as a migration file, then apply it
 
-Write the SQL and apply it with `apply_migration`, with a short name in snake_case
-(`create_recipes`). A migration is a saved, replayable change; use it for every table,
-column, index and policy, so the history stays complete. Use `execute_sql` only for
-reading, for one-off data fixes the person asks for, and for trying a query before you
-save it.
+1. `supabase migration new <short_name>` (snake_case, for example `create_recipes`)
+   makes an empty, timestamped file in `supabase/migrations/`.
+2. Write the SQL into that file with `write_file`.
+3. Apply it to the running database with `supabase migration up`. (Never `supabase db
+   reset` to apply a change: it wipes the local data; use it only when they ask for a
+   clean start, and say so.)
+
+Use `execute_sql` for reading, for trying a query before you save it, and for one-off
+data fixes the person asks for; never for structure, so the files stay the truth.
 
 Every table gets:
 
@@ -58,32 +66,30 @@ Every table gets:
 
   Never write `using (true)` on insert, update or delete, and never use
   `auth.role()` or anything from `user_metadata` in a policy.
-- Grants, when needed, so the `anon` and `authenticated` roles can reach the table
-  (Supabase projects created recently may need an explicit `grant`; check
-  `search_docs` "exposing a table to the Data API" if a table is unexpectedly
-  unreachable from the app).
 
 Destructive changes (dropping a table or column, changing a type that loses data) need a
 clear sentence about what is lost and a yes from the person before you apply them.
 
 ## 4. Check your work
 
-1. `get_advisors` with type `security`, then `performance`. Fix what it reports, with
-   another migration, and explain each fix in one line.
+1. `get_advisors` with type `security`, then `performance` (or `supabase db lint`).
+   Fix what is reported with another migration, and explain each fix in one line.
 2. Insert and read a test row through `execute_sql` only if the table is new and empty,
    and delete it afterwards. Never add test rows to a table that has real data.
-3. If the person is building the app in Sovra's Code workspace, run
-   `generate_typescript_types` and save the result as `src/types/supabase.ts` (or where
-   the project keeps types) with `write_file`, then use those types in the code.
+3. If the app is built in Sovra's Code workspace, run
+   `supabase gen types typescript --local > src/types/supabase.ts` (or where the
+   project keeps types) and use those types in the code.
+4. Sample data the app should always start with goes in `supabase/seed.sql`.
 
 ## 5. Finish: say what the app can now remember
 
 This is required, and it is your last message. In plain words, list each table and
-who can see and change it, in one line each. Then list what they can do next:
+who can see and change it, in one line each, and that the change is saved as a file in
+the project. Then list what they can do next:
 
 - **Put information in:** say "add my first three recipes"
 - **Let people sign in:** say "add sign-in to my app"
 - **Ask about the data:** say "how many recipes are there?"
-- **See the tables:** `https://supabase.com/dashboard/project/<ref>/editor`
+- **See the tables:** `http://127.0.0.1:54323` → Table Editor
 
 Never end the turn on a tool's output with no words.

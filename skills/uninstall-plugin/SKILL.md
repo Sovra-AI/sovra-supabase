@@ -1,52 +1,66 @@
 ---
 name: uninstall-plugin
-description: Use when someone wants to disconnect Supabase from Sovra, take back the access they gave Sovra to their Supabase account, stop a local Supabase copy, or clean up after removing the Supabase plugin.
+description: Use when someone wants to remove Supabase from their computer, stop it for good, free the space it uses, remove its connection from Sovra, or clean up after removing the Supabase plugin, while keeping what they want to keep.
 metadata:
-  sovra-title: Disconnect Supabase
-  sovra-example: Disconnect Supabase from Sovra but keep my projects and data as they are
+  sovra-title: Remove Supabase from this computer
+  sovra-example: Remove Supabase from my computer but keep a copy of my app's data first
 ---
 
-# Disconnect Supabase
+# Remove Supabase from this computer
 
-Nothing in the person's Supabase account is removed by removing this plugin: their
-projects, tables, users and files stay exactly as they are. Disconnecting only takes back
-the permission Sovra was given. Say that first.
+Everything Supabase made is on this computer: the project folder's `supabase/` files and
+Docker's storage. Nothing is anywhere else, so removing it is entirely in the person's
+hands, and so is keeping what matters. Say that first, then find out what they want:
+stop it for now, remove it but keep the data, or remove everything.
 
-## 1. In Sovra
+Run every step with `run_terminal_command` (approval cards), one at a time, only after
+they agree. Before deleting anything, say what it is and whether it can be got back.
 
-1. Open **Connections** in the menu on the left and remove the **Supabase** connection.
-   This forgets the sign-in on this computer.
-2. Open **Plugins**, find **Supabase** under **Your plugins**, and choose **Turn off**
-   or **Remove**.
+## 1. Keep a copy (offer this first)
 
-## 2. In their Supabase account (optional, but complete)
+In the project folder: `supabase db dump -f ~/supabase-backup-<app>-$(date +%F).sql --local`
+for the data, and `supabase db dump --data-only -f … --local` if they want data separate
+from structure. The `supabase/` folder itself (settings, migrations, functions) is
+plain files; it goes wherever the project goes. Files and photos in buckets:
+`docker cp supabase_storage_<project>:/mnt ~/supabase-files-<app>` (the exact
+container name is in `docker ps`).
 
-Sovra's sign-in also appears in their Supabase account as an authorized app. To revoke it
-there, which signs out every computer at once: open
-`https://supabase.com/dashboard/org/_/apps` (**Organization settings → OAuth Apps →
-Authorized Apps**) and remove the entry for Sovra (it may be named after this computer
-or "Sovra"). If they also made a personal access token for Sovra by hand (rare), remove it
-at `https://supabase.com/dashboard/account/tokens`.
+## 2. Stop or remove
 
-## 3. On this computer (only if the local tools were set up)
+- **Stop for now:** `supabase stop`. Data stays; `supabase start` brings it back.
+- **Remove Supabase's data for this app:** `supabase stop --no-backup`. This deletes
+  the local database and files for this project and cannot be undone: ask twice, and
+  only after step 1 or a clear "no backup".
+- **Free the downloaded parts** (several GB, shared by every project):
+  `docker image prune -a` removes every Docker image not in use, including ones from
+  other programs; say so, or remove only Supabase's with
+  `docker images --format '{{.Repository}}:{{.Tag}}' | grep supabase | xargs docker rmi`.
 
-Run these with `run_terminal_command` only after they agree, one at a time:
+## 3. In Sovra
 
-- A running local copy: `supabase stop` in the project folder (`supabase stop
-  --no-backup` also deletes the local test data; say so and ask twice).
-- The command-line tool, if they want it gone: `brew uninstall supabase` (macOS),
-  `scoop uninstall supabase` (Windows) or `npm uninstall supabase` in the project.
-- Project files (`supabase/` folder, `.env.local`) are theirs; leave them unless asked.
+1. **Connections** in the menu on the left: remove the **Supabase** connection.
+2. **Plugins**: find **Supabase** under **Your plugins** and choose **Turn off** or
+   **Remove**.
 
-## 4. Projects they no longer want
+## 4. The programs
 
-Pausing or deleting a project is a choice about their account, not about Sovra. If they
-ask: `pause_project` keeps everything and costs nothing; deleting is only possible in the
-dashboard (**Project Settings → General → Delete project**) and cannot be undone. Offer
-to back up first (`supabase db dump` or the dashboard's backups) before they delete.
+Only if they want them gone and nothing else uses them:
+
+- The Supabase tool: `brew uninstall supabase` (macOS/Linux), `scoop uninstall supabase`
+  (Windows) or `npm uninstall supabase` in the project.
+- Docker: OrbStack with `brew uninstall orbstack`; Docker Desktop through its own
+  uninstaller in its menu; Docker on Linux with the package manager. Say plainly that
+  removing Docker removes every other program running in it too.
+
+The project folder and the app are theirs; leave them unless asked.
+
+## A server
+
+If they set up Supabase on their own server with the **Run Supabase on my own server**
+skill: back up there first (`docker compose exec db pg_dump …` and `volumes/`), then
+`sh run.sh stop` keeps the data, and `sh reset.sh` deletes it (ask twice).
 
 ## Always finish with a plain message
 
-Your last message must be words to the person, never a tool call. Say what was
-disconnected, what was deliberately kept, and anything still to do by hand (removing
-the authorized app in the Supabase dashboard).
+Your last message must be words to the person, never a tool call. Say what was removed,
+what was deliberately kept and where the backup is, and anything still to do by hand.

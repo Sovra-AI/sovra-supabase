@@ -6,8 +6,9 @@ creates the row when an account is created. From the Supabase guide
 "Managing user data" (fetch
 `https://supabase.com/docs/guides/auth/managing-user-data.md` to check for changes).
 
-Apply as one migration named `create_profiles`. Change the fields to what the person
-asked for, keeping `id`.
+Apply as one migration: `supabase migration new create_profiles`, write this into the new
+file in `supabase/migrations/`, then `supabase migration up`. Change the fields to what
+the person asked for, keeping `id`.
 
 ```sql
 create table public.profiles (

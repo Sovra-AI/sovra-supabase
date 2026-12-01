@@ -7,7 +7,7 @@
     {
       "name": "sovra-supabase",
       "source": "./",
-      "description": "Connect Supabase to Sovra with one sign-in, then let Sovra start projects, set up tables, add sign-in to your apps, store files, run code in the cloud and keep an eye on it all. Anything that costs money or deletes data asks you first."
+      "description": "Run Supabase on your own computer, in Docker, with nothing in the cloud: a database, sign-in for your app's users, file storage and code that runs in the background. Sovra sets it up, builds on it and looks after it. Anything that deletes data asks you first."
     }
   ]
 }
