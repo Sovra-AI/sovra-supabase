@@ -58,11 +58,17 @@ for up to two minutes; Docker takes a moment to start the first time).
 ## 3. The Supabase tool
 
 - macOS and Linux with Homebrew: `brew install supabase/tap/supabase` (or
-  `brew upgrade supabase` if it is old).
+  `brew upgrade supabase` if it is old). Newer Homebrew refuses the "untrusted tap"
+  until it is trusted once: if it says so, run `brew trust supabase/tap`, explain in one
+  line that this tells Homebrew the Supabase tap is theirs to install from, and run the
+  install again.
 - Windows: `scoop bucket add supabase https://github.com/supabase/scoop-bucket.git`
   then `scoop install supabase`.
 - Any computer with Node 20+, inside the project folder: `npm install supabase --save-dev`,
-  after which every command below is `npx supabase …`.
+  after which every command below is `npx supabase …`. Use this way too when Homebrew
+  refuses to install anything ("Your Command Line Tools are too outdated"): updating
+  those tools is the person's own job in System Settings → Software Update, and the
+  npm way works meanwhile.
 
 Check with `supabase --version`.
 
@@ -73,7 +79,7 @@ its settings and the history of every database change. Use the folder open in So
 Code workspace if there is one; otherwise ask where the app should live (suggest
 `~/Projects/<app-name>`) and `mkdir -p` it.
 
-In that folder, if `supabase/config.toml` (or `config.jsonc`) does not exist yet, run
+In that folder, if `supabase/config.jsonc` (or `config.toml` in older projects) does not exist yet, run
 `supabase init`. It only writes files; nothing starts.
 
 One Supabase runs at a time on the standard addresses. If `supabase status` in another
@@ -143,3 +149,13 @@ Never end the turn on a command's output with no words.
 - Everything lives in the project folder (`supabase/`) and in Docker's storage on this
   computer. Back up the folder, and `supabase db dump -f backup.sql --local` for the
   data, before anything risky.
+
+## The settings file
+
+`supabase init` now writes `supabase/config.jsonc`; older projects have
+`supabase/config.toml`. They hold the same settings (`[auth]`, `[auth.email]`,
+`[auth.external.<provider>]`, `[storage.buckets.<name>]`, `[functions.<name>]`, ports),
+and the other skills show them the TOML way; in `config.jsonc` the same keys nest as
+JSON (`"auth": { "site_url": "http://localhost:3000" }`). `supabase config convert --to
+toml` switches a project to the TOML file if the person prefers it. After any change:
+`supabase stop` then `supabase start`.

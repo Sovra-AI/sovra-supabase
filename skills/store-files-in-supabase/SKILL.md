@@ -29,8 +29,9 @@ Suggest one bucket per kind of file, named plainly (`avatars`, `documents`).
 
 ## 2. Declare the bucket in the project, and its rules as a migration
 
-Buckets belong in `supabase/config.toml`, so they exist on every computer the project
-runs on. Add, with `write_file`:
+Buckets belong in the project's settings file (`supabase/config.jsonc`, or `config.toml` in
+older projects; the keys are the same, shown here the TOML way), so they exist on every
+computer the project runs on. Add, with `write_file`:
 
 ```toml
 [storage.buckets.avatars]

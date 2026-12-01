@@ -27,7 +27,7 @@ with the framework's own starter command, then add Supabase to it.
 
 ## 2. One Supabase at a time, or several
 
-`supabase init` in the folder writes `supabase/config.toml`.
+`supabase init` in the folder writes `supabase/config.jsonc` (the same settings as the older `config.toml`, in JSON with comments; everything below is written the TOML way, which maps one to one).
 
 By default every project uses the same local addresses, so only one runs at a time:
 `supabase stop` in the other project's folder first (its data stays), then
