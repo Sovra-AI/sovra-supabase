@@ -39,8 +39,10 @@ sign them up to anything.
    webhook from another service should check that service's signature. Only a function
    called by a database trigger or a schedule may use the secret key, and only inside
    the function.
-4. Deploy with `deploy_edge_function` (name, the files, and `verify_jwt` true unless it
-   is a webhook from outside). Say what address it now answers at:
+4. Deploy with `deploy_edge_function`: `name`, `files` (each with `name` and
+   `content`, including `index.ts` and `deno.json` when there is one),
+   `entrypoint_path` (`index.ts`) and `verify_jwt` (true unless it is a webhook from
+   outside, which checks a signature instead). Say what address it now answers at:
    `https://<ref>.supabase.co/functions/v1/<name>`.
 
 ## 3. Secrets, without ever seeing them
@@ -68,7 +70,8 @@ test again.
 
 Call the function once with a test request (`run_terminal_command` with `curl`, sending
 the publishable key as `apikey` and a test session or a fake webhook body), then read
-`query_logs` for the function to show what it printed. If it fails, read the error from the
+its logs (`query_logs`, or `get_logs` with service `edge-function` where that is the
+tool offered) to show what it printed. If it fails, read the error from the
 logs before changing anything, and change one thing at a time.
 
 ## 6. Finish: say what now runs, when, and where to look

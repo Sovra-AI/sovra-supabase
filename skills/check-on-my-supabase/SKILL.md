@@ -21,11 +21,15 @@ Run these and keep the results to yourself until you can explain them:
 
 1. `get_project`: `status` (`ACTIVE_HEALTHY` is good; `INACTIVE` means paused;
    anything else, say what it is in words), region, when it was created, plan.
-2. `get_advisors` with type `security`, then `performance`. Each item has a level and
-   a link to the fix.
-3. `query_logs`: the last hour of errors, for the services they use. Start with
-   `postgres` and `auth`; add `edge-function` or `storage` when they use those. Use the
-   SQL shape from `search_docs` "advanced log filtering" if a query is refused.
+2. `get_issues` with type `all` (security, performance and health in one go), or
+   `get_advisors` with type `security` then `performance` where that is the tool
+   offered. Each item has a level and a link to the fix.
+3. Logs for the last hour: `query_logs` (SQL over the logs; use the shape from
+   `search_docs` "advanced log filtering" if a query is refused), or `get_logs` with a
+   `service` (`postgres`, `auth`, `api`, `edge-function`, `storage`, `realtime`)
+   where that is the tool offered. Start with `postgres` and `auth`; add the others
+   when they use them. A window is at most 24 hours; pass both timestamps for a past
+   range.
 4. `list_tables` for a quick sense of size (row counts), and whether every table in
    `public` has Row Level Security on; a table without it is the most common serious
    finding.
