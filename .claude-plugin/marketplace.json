@@ -1,0 +1,13 @@
+{
+  "name": "sovra-supabase",
+  "owner": {
+    "name": "Sovra-AI"
+  },
+  "plugins": [
+    {
+      "name": "sovra-supabase",
+      "source": "./",
+      "description": "Connect Supabase to Sovra with one sign-in, then let Sovra start projects, set up tables, add sign-in to your apps, store files, run code in the cloud and keep an eye on it all. Anything that costs money or deletes data asks you first."
+    }
+  ]
+}
